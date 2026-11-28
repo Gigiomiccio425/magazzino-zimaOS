@@ -1,6 +1,20 @@
 # Changelog
 
-## 2.5.0 — 2026-11
+## 2.6.0 — 2026-11
+
+- Scelta dopo ricerca o scansione: dopo un codice, un QR o un testo letto (OCR) che non è un pezzo
+  già etichettato si apre una finestra con i pezzi che hai già in magazzino (apri la scheda o
+  "aggiungine uno uguale") e i modelli del catalogo (nuovo componente già compilato). Vale per la
+  scansione generale, per "Scansiona l'etichetta del pezzo" e per la ricerca nel nuovo componente.
+- "Aggiungine uno uguale": il nuovo componente parte dai dati di un pezzo esistente (senza seriale,
+  codici e dati d'acquisto).
+- La ricerca generale (Ctrl K) mostra anche i modelli del catalogo.
+- Catalogo a 306 modelli: nuove categorie (schede madri AM4/AM5/LGA1700/1200/1151, schede di rete
+  2,5/10 GbE e Wi-Fi, ventole, case, periferiche, cavi HDMI/DisplayPort/USB/Ethernet/SATA/alimentazione
+  in varie lunghezze, gestiti come scorta), altre CPU e GPU di più generazioni (anche Intel Arc), RAM in
+  più frequenze e marche (TeamGroup, G.Skill Trident Z, Corsair LPX da 2400 a 3600, Kingston FURY 3000).
+- Ricerca nei modelli più precisa: le parole uguali contano di più.
+
 
 Magazzino e controllo
 - Fornitori (codice articolo, prezzo, link, preferito) e ordini d'acquisto numerati (ODA-anno-NNNN):

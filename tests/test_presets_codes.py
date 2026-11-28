@@ -36,7 +36,7 @@ def test_catalog_covers_ddr1_to_ddr5_and_brands():
     ("KVR800D2S6/1G", "SO-DIMM DDR2", 800, 1, True),
     ("KVR266X64C25/512", "DDR", 266, 0.5, True),
     ("KVR64U52BS8-16", "DDR5", 6400, 16, True),
-    ("KF564C32BBK2-32", "DDR5", 6400, 32, True),
+    ("KF548C38BBK2-32", "DDR5", 4800, 32, True),
     ("CMK64GX4M2E3200C16", "DDR4", 3200, 64, True),
     ("CT32G56C46S5", "SO-DIMM DDR5", 5600, 32, True),
     ("F4-3600C18D-16GVK", "DDR4", 3600, 16, True),
@@ -129,3 +129,33 @@ def test_menu_filter_and_bottom_nav(client):
     html = client.get("/").text
     assert 'id="nav-filter"' in html and "data-close-menu" in html
     assert 'href="/print" class="bottom-nav__item"' in html and "data-scan-search" in html
+
+
+def test_match_existing_and_presets(client, db):
+    c = Component(name="RAM DDR4 16 GB Kingston", category="RAM", object_code="KVR26N19S8/16", asset_tag="C-000050",
+                  attributes={})
+    db.add(c)
+    db.commit()
+    data = client.get("/match?v=KVR26N19S8/16").json()
+    assert [e["id"] for e in data["existing"]] == [c.id] and data["existing"][0]["clone"] == f"/components/new?clone={c.id}"
+    assert data["recognized"] == "kvr26n19s8-16" and data["presets"][0]["url"] == "/components/new?preset=kvr26n19s8-16"
+    words = client.get("/match?v=ram kingston").json()
+    assert words["existing"] and words["presets"]
+    assert client.get("/match?v=x").json()["existing"] == []
+
+
+def test_clone_prefills_without_serial(client, db):
+    c = Component(name="Cavo HDMI 2 m", category="Cavo", tracking="quantity", quantity=7, serial_number="SN1",
+                  object_code="H2", asset_tag="C-000060", attributes={"Lunghezza (m)": 2})
+    db.add(c)
+    db.commit()
+    html = client.get(f"/components/new?clone={c.id}").text
+    assert "Uguale a:" in html and 'value="Cavo HDMI 2 m"' in html and "SN1" not in html
+
+
+def test_catalog_has_other_types():
+    cats = {p.category for p in presets.PRESETS}
+    assert {"Scheda madre", "Scheda di rete", "Ventola", "Cavo", "Case", "Periferica"} <= cats
+    cable = presets.search("cavo hdmi 2.1 2 m")[0]
+    assert cable.tracking == "quantity" and cable.manufacturer == "" and cable.attributes["Lunghezza (m)"] == 2
+    assert len(presets.PRESETS) >= 300

@@ -24,7 +24,9 @@ def data(client, db):
 
 def test_groups(db, data):
     groups = {g.label: [h.title for h in g.items] for g in global_search(db, "rtx")}
+    catalog = groups.pop("Modelli dal catalogo (nuovo componente)")
     assert groups == {"Componenti": ["RTX 3060"], "Posizioni": ["Scaffale RTX"]}
+    assert catalog and all("RTX" in t for t in catalog)  # anche i modelli del catalogo, per aggiungerli
     groups = {g.label: [h.title for h in g.items] for g in global_search(db, "immich")}
     assert set(groups) == {"Servizi", "Incidenti", "Changelog"}
     hit = global_search(db, "GPU-XYZ")[0].items[0]

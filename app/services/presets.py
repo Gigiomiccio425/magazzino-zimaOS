@@ -155,6 +155,16 @@ RAM = [
     ("G.Skill", "Aegis", "F4-3200C16S-8GIS", "DDR4", "DIMM", 8, 1, 3200, 16, 1.35),
     ("G.Skill", "Ripjaws", "F4-3200C22S-16GRS", "DDR4", "SO-DIMM", 16, 1, 3200, 22, 1.2),
     ("G.Skill", "Ripjaws S5", "F5-6000J3238F16GX2-RS5K", "DDR5", "DIMM", 32, 2, 6000, 32, 1.35),
+    # ---- altre frequenze e marche ----
+    ("Kingston", "FURY Beast", "KF430C15BB/8", "DDR4", "DIMM", 8, 1, 3000, 15, 1.35),
+    ("Kingston", "FURY Beast", "KF564C32BBK2-32", "DDR5", "DIMM", 32, 2, 6400, 32, 1.4),
+    ("Corsair", "Vengeance LPX", "CMK16GX4M2A2400C14", "DDR4", "DIMM", 16, 2, 2400, 14, 1.2),
+    ("Corsair", "Vengeance LPX", "CMK16GX4M2A2666C16", "DDR4", "DIMM", 16, 2, 2666, 16, 1.2),
+    ("Corsair", "Vengeance LPX", "CMK16GX4M2B3000C15", "DDR4", "DIMM", 16, 2, 3000, 15, 1.35),
+    ("Corsair", "Vengeance LPX", "CMK32GX4M2D3600C18", "DDR4", "DIMM", 32, 2, 3600, 18, 1.35),
+    ("TeamGroup", "T-Force Vulcan Z", "TLZGD416G3200HC16CDC01", "DDR4", "DIMM", 16, 2, 3200, 16, 1.35),
+    ("G.Skill", "Trident Z RGB", "F4-3200C16D-16GTZR", "DDR4", "DIMM", 16, 2, 3200, 16, 1.35),
+    ("Crucial", "Ballistix", "BL2K8G36C16U4B", "DDR4", "DIMM", 16, 2, 3600, 16, 1.35),
     # ---- Samsung (OEM) ----
     ("Samsung", "", "M378B5173QH0-CK0", "DDR3", "DIMM", 4, 1, 1600, 11, 1.5),
     ("Samsung", "", "M471B5173QH0-YK0", "DDR3", "SO-DIMM", 4, 1, 1600, 11, 1.35),
@@ -238,6 +248,94 @@ OTHER = [
     ("Alimentatore", "Seasonic", "Focus GX-650 650 W", "", {"Potenza (W)": 650, "Certificazione": "80+ Gold", "Modulare": "Sì"}),
     ("Alimentatore", "be quiet!", "Pure Power 12 M 750 W", "", {"Potenza (W)": 750, "Certificazione": "80+ Gold", "Modulare": "Sì"}),
     ("Alimentatore", "MSI", "MAG A650BN 650 W", "", {"Potenza (W)": 650, "Certificazione": "80+ Bronze", "Modulare": "No"}),
+    ("Scheda madre", "ASUS", "PRIME B550M-A", "", {'Socket': 'AM4', 'Chipset': 'B550', 'Form factor': 'Micro-ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "ASRock", "B450M Pro4", "", {'Socket': 'AM4', 'Chipset': 'B450', 'Form factor': 'Micro-ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "MSI", "B450 TOMAHAWK MAX", "", {'Socket': 'AM4', 'Chipset': 'B450', 'Form factor': 'ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "Gigabyte", "B550 AORUS ELITE V2", "", {'Socket': 'AM4', 'Chipset': 'B550', 'Form factor': 'ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "ASRock", "X570 Phantom Gaming 4", "", {'Socket': 'AM4', 'Chipset': 'X570', 'Form factor': 'ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "ASUS", "TUF GAMING B650-PLUS", "", {'Socket': 'AM5', 'Chipset': 'B650', 'Form factor': 'ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "MSI", "PRO B650M-A WIFI", "", {'Socket': 'AM5', 'Chipset': 'B650', 'Form factor': 'Micro-ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "ASUS", "ROG STRIX X670E-E GAMING WIFI", "", {'Socket': 'AM5', 'Chipset': 'X670E', 'Form factor': 'ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "Gigabyte", "B760M DS3H DDR4", "", {'Socket': 'LGA1700', 'Chipset': 'B760', 'Form factor': 'Micro-ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "MSI", "PRO B760M-A DDR4", "", {'Socket': 'LGA1700', 'Chipset': 'B760', 'Form factor': 'Micro-ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "ASUS", "PRIME H610M-E D4", "", {'Socket': 'LGA1700', 'Chipset': 'H610', 'Form factor': 'Micro-ATX', 'Slot RAM': 2}),
+    ("Scheda madre", "ASUS", "PRIME Z790-P", "", {'Socket': 'LGA1700', 'Chipset': 'Z790', 'Form factor': 'ATX', 'Slot RAM': 4}),
+    ("Scheda madre", "Gigabyte", "H410M S2H", "", {'Socket': 'LGA1200', 'Chipset': 'H410', 'Form factor': 'Micro-ATX', 'Slot RAM': 2}),
+    ("Scheda madre", "MSI", "B460M-A PRO", "", {'Socket': 'LGA1200', 'Chipset': 'B460', 'Form factor': 'Micro-ATX', 'Slot RAM': 2}),
+    ("Scheda madre", "ASUS", "PRIME B360M-A", "", {'Socket': 'LGA1151', 'Chipset': 'B360', 'Form factor': 'Micro-ATX', 'Slot RAM': 4}),
+    ("Scheda di rete", "Intel", "I225-V 2,5 GbE PCIe", "", {'Velocita': '2,5 Gb/s', 'Interfaccia': 'PCIe x1', 'Porte': 1}),
+    ("Scheda di rete", "TP-Link", "TX201 2,5 GbE", "", {'Velocita': '2,5 Gb/s', 'Interfaccia': 'PCIe x1', 'Porte': 1}),
+    ("Scheda di rete", "Intel", "X540-T2 10 GbE", "", {'Velocita': '10 Gb/s', 'Interfaccia': 'PCIe x8', 'Porte': 2}),
+    ("Scheda di rete", "Mellanox", "ConnectX-3 10 GbE SFP+", "", {'Velocita': '10 Gb/s', 'Interfaccia': 'PCIe x8', 'Porte': 1}),
+    ("Scheda di rete", "Intel", "AX210 Wi-Fi 6E M.2", "", {'Velocita': 'Wi-Fi 6E 2,4 Gb/s', 'Interfaccia': 'M.2 2230', 'Porte': 0}),
+    ("Scheda di rete", "TP-Link", "Archer TX3000E Wi-Fi 6", "", {'Velocita': 'Wi-Fi 6 2,4 Gb/s', 'Interfaccia': 'PCIe x1', 'Porte': 0}),
+    ("Ventola", "Noctua", "NF-A12x25 PWM", "", {'Dimensione (mm)': 120, 'Connettore': '4-pin PWM', 'RPM': 2000}),
+    ("Ventola", "Noctua", "NF-A14 PWM", "", {'Dimensione (mm)': 140, 'Connettore': '4-pin PWM', 'RPM': 1500}),
+    ("Ventola", "Noctua", "NF-A4x10 FLX", "", {'Dimensione (mm)': 40, 'Connettore': '3-pin', 'RPM': 4500}),
+    ("Ventola", "Arctic", "P12 PWM PST", "", {'Dimensione (mm)': 120, 'Connettore': '4-pin PWM', 'RPM': 1800}),
+    ("Ventola", "Arctic", "P14 PWM PST", "", {'Dimensione (mm)': 140, 'Connettore': '4-pin PWM', 'RPM': 1700}),
+    ("Ventola", "be quiet!", "Silent Wings 4 120 mm PWM", "", {'Dimensione (mm)': 120, 'Connettore': '4-pin PWM', 'RPM': 2500}),
+    ("Ventola", "Corsair", "AF120 ELITE", "", {'Dimensione (mm)': 120, 'Connettore': '4-pin PWM', 'RPM': 2100}),
+    ("CPU", "Intel", "Core i5-8400", "", {'Socket': 'LGA1151', 'Core': 6, 'Thread': 6, 'Frequenza (GHz)': 2.8, 'TDP': 65}),
+    ("CPU", "Intel", "Core i3-10100", "", {'Socket': 'LGA1200', 'Core': 4, 'Thread': 8, 'Frequenza (GHz)': 3.6, 'TDP': 65}),
+    ("CPU", "Intel", "Core i7-10700K", "", {'Socket': 'LGA1200', 'Core': 8, 'Thread': 16, 'Frequenza (GHz)': 3.8, 'TDP': 125}),
+    ("CPU", "Intel", "Core i5-11400", "", {'Socket': 'LGA1200', 'Core': 6, 'Thread': 12, 'Frequenza (GHz)': 2.6, 'TDP': 65}),
+    ("CPU", "Intel", "Core i5-14400F", "", {'Socket': 'LGA1700', 'Core': 10, 'Thread': 16, 'Frequenza (GHz)': 2.5, 'TDP': 65}),
+    ("CPU", "Intel", "Core i7-14700K", "", {'Socket': 'LGA1700', 'Core': 20, 'Thread': 28, 'Frequenza (GHz)': 3.4, 'TDP': 125}),
+    ("CPU", "AMD", "Ryzen 5 1600", "", {'Socket': 'AM4', 'Core': 6, 'Thread': 12, 'Frequenza (GHz)': 3.2, 'TDP': 65}),
+    ("CPU", "AMD", "Ryzen 5 2600", "", {'Socket': 'AM4', 'Core': 6, 'Thread': 12, 'Frequenza (GHz)': 3.4, 'TDP': 65}),
+    ("CPU", "AMD", "Ryzen 7 3700X", "", {'Socket': 'AM4', 'Core': 8, 'Thread': 16, 'Frequenza (GHz)': 3.6, 'TDP': 65}),
+    ("CPU", "AMD", "Ryzen 9 5900X", "", {'Socket': 'AM4', 'Core': 12, 'Thread': 24, 'Frequenza (GHz)': 3.7, 'TDP': 105}),
+    ("CPU", "AMD", "Ryzen 9 7950X", "", {'Socket': 'AM5', 'Core': 16, 'Thread': 32, 'Frequenza (GHz)': 4.5, 'TDP': 170}),
+    ("GPU", "NVIDIA", "GeForce GTX 1050 Ti 4 GB", "", {'VRAM (GB)': 4, 'Chipset': 'GP107', 'Tipo memoria': 'GDDR5', 'Interfaccia': 'PCIe 3.0 x16', 'TDP': 75}),
+    ("GPU", "NVIDIA", "GeForce GTX 1650 4 GB", "", {'VRAM (GB)': 4, 'Chipset': 'TU117', 'Tipo memoria': 'GDDR5', 'Interfaccia': 'PCIe 3.0 x16', 'TDP': 75}),
+    ("GPU", "NVIDIA", "GeForce RTX 2060 6 GB", "", {'VRAM (GB)': 6, 'Chipset': 'TU106', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 3.0 x16', 'TDP': 160}),
+    ("GPU", "NVIDIA", "GeForce RTX 2070 Super 8 GB", "", {'VRAM (GB)': 8, 'Chipset': 'TU104', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 3.0 x16', 'TDP': 215}),
+    ("GPU", "NVIDIA", "GeForce RTX 3070 Ti 8 GB", "", {'VRAM (GB)': 8, 'Chipset': 'GA104', 'Tipo memoria': 'GDDR6X', 'Interfaccia': 'PCIe 4.0 x16', 'TDP': 290}),
+    ("GPU", "NVIDIA", "GeForce RTX 3080 Ti 12 GB", "", {'VRAM (GB)': 12, 'Chipset': 'GA102', 'Tipo memoria': 'GDDR6X', 'Interfaccia': 'PCIe 4.0 x16', 'TDP': 350}),
+    ("GPU", "NVIDIA", "GeForce RTX 3090 24 GB", "", {'VRAM (GB)': 24, 'Chipset': 'GA102', 'Tipo memoria': 'GDDR6X', 'Interfaccia': 'PCIe 4.0 x16', 'TDP': 350}),
+    ("GPU", "AMD", "Radeon RX 5700 XT 8 GB", "", {'VRAM (GB)': 8, 'Chipset': 'Navi 10', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 4.0 x16', 'TDP': 225}),
+    ("GPU", "AMD", "Radeon RX 6650 XT 8 GB", "", {'VRAM (GB)': 8, 'Chipset': 'Navi 23', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 4.0 x8', 'TDP': 180}),
+    ("GPU", "AMD", "Radeon RX 6800 XT 16 GB", "", {'VRAM (GB)': 16, 'Chipset': 'Navi 21', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 4.0 x16', 'TDP': 300}),
+    ("GPU", "Intel", "Arc A750 8 GB", "", {'VRAM (GB)': 8, 'Chipset': 'ACM-G10', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 4.0 x16', 'TDP': 225}),
+    ("GPU", "Intel", "Arc B580 12 GB", "", {'VRAM (GB)': 12, 'Chipset': 'BMG-G21', 'Tipo memoria': 'GDDR6', 'Interfaccia': 'PCIe 4.0 x8', 'TDP': 190}),
+    ("Case", "Fractal Design", "Pop Air", "", {'Formato': 'Mid tower ATX'}),
+    ("Case", "NZXT", "H5 Flow", "", {'Formato': 'Mid tower ATX'}),
+    ("Case", "Corsair", "4000D Airflow", "", {'Formato': 'Mid tower ATX'}),
+    ("Case", "Cooler Master", "MasterBox Q300L", "", {'Formato': 'Micro-ATX'}),
+    ("Periferica", "Logitech", "MX Master 3S", "", {'Tipo': 'Mouse', 'Connessione': 'Bluetooth / Bolt'}),
+    ("Periferica", "Logitech", "G502 HERO", "", {'Tipo': 'Mouse', 'Connessione': 'USB'}),
+    ("Periferica", "Logitech", "K120", "", {'Tipo': 'Tastiera', 'Connessione': 'USB'}),
+    ("Periferica", "Logitech", "MK270", "", {'Tipo': 'Tastiera e mouse', 'Connessione': 'Wireless USB'}),
+    ("Cavo", "Generico", "HDMI 2.0 HDMI–HDMI 1 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 1, 'Standard/versione': '2.0'}),
+    ("Cavo", "Generico", "HDMI 2.0 HDMI–HDMI 2 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 2, 'Standard/versione': '2.0'}),
+    ("Cavo", "Generico", "HDMI 2.0 HDMI–HDMI 3 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 3, 'Standard/versione': '2.0'}),
+    ("Cavo", "Generico", "HDMI 2.0 HDMI–HDMI 5 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 5, 'Standard/versione': '2.0'}),
+    ("Cavo", "Generico", "HDMI 2.1 HDMI–HDMI 1 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 1, 'Standard/versione': '2.1'}),
+    ("Cavo", "Generico", "HDMI 2.1 HDMI–HDMI 2 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 2, 'Standard/versione': '2.1'}),
+    ("Cavo", "Generico", "HDMI 2.1 HDMI–HDMI 3 m", "", {'Tipo': 'HDMI', 'Connettore A': 'HDMI', 'Connettore B': 'HDMI', 'Lunghezza (m)': 3, 'Standard/versione': '2.1'}),
+    ("Cavo", "Generico", "DisplayPort 1.4 DisplayPort–DisplayPort 1 m", "", {'Tipo': 'DisplayPort', 'Connettore A': 'DisplayPort', 'Connettore B': 'DisplayPort', 'Lunghezza (m)': 1, 'Standard/versione': '1.4'}),
+    ("Cavo", "Generico", "DisplayPort 1.4 DisplayPort–DisplayPort 2 m", "", {'Tipo': 'DisplayPort', 'Connettore A': 'DisplayPort', 'Connettore B': 'DisplayPort', 'Lunghezza (m)': 2, 'Standard/versione': '1.4'}),
+    ("Cavo", "Generico", "DisplayPort 1.4 DisplayPort–DisplayPort 3 m", "", {'Tipo': 'DisplayPort', 'Connettore A': 'DisplayPort', 'Connettore B': 'DisplayPort', 'Lunghezza (m)': 3, 'Standard/versione': '1.4'}),
+    ("Cavo", "Generico", "USB-C USB 3.2 USB-C–USB-C 0,5 m", "", {'Tipo': 'USB-C', 'Connettore A': 'USB-C', 'Connettore B': 'USB-C', 'Lunghezza (m)': 0.5, 'Standard/versione': 'USB 3.2'}),
+    ("Cavo", "Generico", "USB-C USB 3.2 USB-C–USB-C 1 m", "", {'Tipo': 'USB-C', 'Connettore A': 'USB-C', 'Connettore B': 'USB-C', 'Lunghezza (m)': 1, 'Standard/versione': 'USB 3.2'}),
+    ("Cavo", "Generico", "USB-C USB 3.2 USB-C–USB-C 2 m", "", {'Tipo': 'USB-C', 'Connettore A': 'USB-C', 'Connettore B': 'USB-C', 'Lunghezza (m)': 2, 'Standard/versione': 'USB 3.2'}),
+    ("Cavo", "Generico", "USB-A USB 3.0 USB-A–USB-C 1 m", "", {'Tipo': 'USB-A', 'Connettore A': 'USB-A', 'Connettore B': 'USB-C', 'Lunghezza (m)': 1, 'Standard/versione': 'USB 3.0'}),
+    ("Cavo", "Generico", "USB-A USB 3.0 USB-A–USB-C 2 m", "", {'Tipo': 'USB-A', 'Connettore A': 'USB-A', 'Connettore B': 'USB-C', 'Lunghezza (m)': 2, 'Standard/versione': 'USB 3.0'}),
+    ("Cavo", "Generico", "Ethernet Cat 6 RJ45–RJ45 0,5 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 0.5, 'Standard/versione': 'Cat 6'}),
+    ("Cavo", "Generico", "Ethernet Cat 6 RJ45–RJ45 1 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 1, 'Standard/versione': 'Cat 6'}),
+    ("Cavo", "Generico", "Ethernet Cat 6 RJ45–RJ45 2 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 2, 'Standard/versione': 'Cat 6'}),
+    ("Cavo", "Generico", "Ethernet Cat 6 RJ45–RJ45 3 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 3, 'Standard/versione': 'Cat 6'}),
+    ("Cavo", "Generico", "Ethernet Cat 6 RJ45–RJ45 5 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 5, 'Standard/versione': 'Cat 6'}),
+    ("Cavo", "Generico", "Ethernet Cat 6 RJ45–RJ45 10 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 10, 'Standard/versione': 'Cat 6'}),
+    ("Cavo", "Generico", "Ethernet Cat 6a RJ45–RJ45 1 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 1, 'Standard/versione': 'Cat 6a'}),
+    ("Cavo", "Generico", "Ethernet Cat 6a RJ45–RJ45 2 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 2, 'Standard/versione': 'Cat 6a'}),
+    ("Cavo", "Generico", "Ethernet Cat 6a RJ45–RJ45 5 m", "", {'Tipo': 'Ethernet', 'Connettore A': 'RJ45', 'Connettore B': 'RJ45', 'Lunghezza (m)': 5, 'Standard/versione': 'Cat 6a'}),
+    ("Cavo", "Generico", "SATA SATA III SATA–SATA 0,5 m", "", {'Tipo': 'SATA', 'Connettore A': 'SATA', 'Connettore B': 'SATA', 'Lunghezza (m)': 0.5, 'Standard/versione': 'SATA III'}),
+    ("Cavo", "Generico", "Alimentazione Cavo alimentazione PC Schuko–IEC C13 1,5 m", "", {'Tipo': 'Alimentazione', 'Connettore A': 'Schuko', 'Connettore B': 'IEC C13', 'Lunghezza (m)': 1.5, 'Standard/versione': 'Cavo alimentazione PC'}),
+    ("Cavo", "Generico", "PCIe power PCIe 8 pin–8 pin (6+2) 0,6 m", "", {'Tipo': 'PCIe power', 'Connettore A': '8 pin', 'Connettore B': '8 pin (6+2)', 'Lunghezza (m)': 0.6, 'Standard/versione': 'PCIe'}),
+    ("Cavo", "Generico", "PCIe power PCIe 5.0 12VHPWR–12VHPWR 0,6 m", "", {'Tipo': 'PCIe power', 'Connettore A': '12VHPWR', 'Connettore B': '12VHPWR', 'Lunghezza (m)': 0.6, 'Standard/versione': 'PCIe 5.0'}),
+    ("Cavo", "Generico", "Audio Stereo Jack 3,5 mm–Jack 3,5 mm 1,5 m", "", {'Tipo': 'Audio', 'Connettore A': 'Jack 3,5 mm', 'Connettore B': 'Jack 3,5 mm', 'Lunghezza (m)': 1.5, 'Standard/versione': 'Stereo'}),
 ]
 
 
@@ -251,6 +349,7 @@ class Preset:
     name: str
     attributes: dict = field(default_factory=dict)
     guessed: bool = False  # True = ricavato dalla sigla, non dall'elenco
+    tracking: str = "serial"  # "quantity" per gli articoli a scorta (cavi)
 
     @property
     def label(self) -> str:
@@ -259,7 +358,7 @@ class Preset:
     def as_dict(self) -> dict:
         return {"id": self.id, "category": self.category, "manufacturer": self.manufacturer, "line": self.line,
                 "part": self.part, "name": self.name, "label": self.label, "attributes": self.attributes,
-                "guessed": self.guessed}
+                "guessed": self.guessed, "tracking": self.tracking}
 
 
 def _gb(value: float) -> str:
@@ -292,7 +391,10 @@ def _slug(text: str) -> str:
 def _build() -> list[Preset]:
     out = [_ram_preset(*row) for row in RAM]
     for cat, brand, title, part, attrs in OTHER:
-        out.append(Preset(_slug(part or f"{brand}-{title}"), cat, brand, "", part, f"{cat} {brand} {title}", dict(attrs)))
+        generic = brand == "Generico"
+        name = f"{cat} {title}" if generic else f"{cat} {brand} {title}"
+        out.append(Preset(_slug(part or f"{cat}-{brand}-{title}"), cat, "" if generic else brand, "", part, name,
+                          dict(attrs), tracking="quantity" if cat == "Cavo" else "serial"))
     return out
 
 
@@ -315,10 +417,12 @@ def search(q: str, limit: int = 30) -> list[Preset]:
         text = " ".join([p.name, p.manufacturer, p.line, p.category]).lower().replace("-", "").replace(".", "")
         tokens = re.findall(r"[a-z0-9]+", text)
         part = re.sub(r"[^a-z0-9]", "", p.part.lower())
-        # ogni parola deve iniziare una parola del nome (ddr5 non trova "ddr 512 mb") o stare nella sigla
+        # ogni parola deve iniziare una parola del nome (ddr5 non trova "ddr 512 mb") o stare nella sigla;
+        # le parole uguali contano di più ("2 m" mette prima il cavo da 2 m di quello da 1 m versione 2.0)
         if all(k and (any(t.startswith(k) for t in tokens) or (len(k) >= 3 and k in part)) for k in keys):
-            hits.append(p)
-    return hits[:limit]
+            score = sum(2 if (k in tokens or k == part) else 1 for k in keys)
+            hits.append((-score, len(hits), p))
+    return [p for _, _, p in sorted(hits)][:limit]
 
 
 # ---------------------------------------------------------------------------

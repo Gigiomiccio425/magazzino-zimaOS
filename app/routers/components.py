@@ -118,14 +118,24 @@ def list_components(request: Request, db: Session = Depends(get_db)):
 
 
 @router.get("/components/new")
-def new_component(request: Request, preset: str = "", part: str = "", db: Session = Depends(get_db)):
-    """Modulo vuoto, oppure già compilato da un modello (?preset=id) o da un codice letto (?part=...)."""
-    found = presets.get(preset) if preset else (presets.recognize(part) if part else None)
+def new_component(request: Request, preset: str = "", part: str = "", clone: str = "",
+                  db: Session = Depends(get_db)):
+    """Modulo vuoto, oppure già compilato da un modello (?preset=id), da un codice letto (?part=...)
+    o da un pezzo che c'è già (?clone=id: "aggiungine uno uguale", senza seriale e codici)."""
     ctx = _form_ctx(db, None)
+    source = _get_alive(db, int(clone)) if clone.isdigit() else None
+    if source is not None:
+        draft = Component(name=source.name, category=source.category, manufacturer=source.manufacturer,
+                          model=source.model, object_code=source.object_code, attributes=dict(source.attributes or {}),
+                          tracking=source.tracking, quantity=1, unit=source.unit, status="stock",
+                          location_id=source.location_id, min_stock=source.min_stock, supplier=source.supplier)
+        ctx.update({"draft": draft, "clone_of": source})
+        return render(request, "component_form.html", ctx)
+    found = presets.get(preset) if preset else (presets.recognize(part) if part else None)
     if found is not None:
         draft = Component(name=found.name, category=found.category, manufacturer=found.manufacturer,
                           model=" ".join(x for x in [found.line, found.part] if x), object_code=found.part,
-                          attributes=dict(found.attributes), tracking="serial", quantity=1, unit="pz", status="stock")
+                          attributes=dict(found.attributes), tracking=found.tracking, quantity=1, unit="pz", status="stock")
         ctx.update({"draft": draft, "preset": found})
     elif part:
         ctx["part_not_found"] = part
@@ -145,6 +155,14 @@ async def presets_icecat(request: Request, brand: str = "", part: str = "", db: 
     result = await icecat.lookup(request.app.state.http, get_setting(db, "icecat_username") or "",
                                  brand.strip()[:120], part.strip()[:120])
     return JSONResponse(result, status_code=200 if "found" in result else 404 if result["error"] == "not_found" else 422)
+
+
+@router.get("/match")
+def match_value(v: str = "", db: Session = Depends(get_db)):
+    """Pezzi già in magazzino e modelli del catalogo che corrispondono a un testo o a un codice letto."""
+    from ..services import matching
+
+    return JSONResponse(matching.match(db, v))
 
 
 @router.get("/presets/recognize")

@@ -333,22 +333,16 @@
     if (e.target.closest("[data-scan-model]")) {
       e.preventDefault();
       MAG.scan({ title: "Scansiona l'etichetta del pezzo", onResult: function (v) {
-        window.location.assign("/components/new?part=" + encodeURIComponent(v));
+        MAG.chooseMatch(v, { mode: "new" });
       } });
       return;
     }
     if (e.target.closest("[data-scan-search]")) {
       e.preventDefault();
       MAG.scan({ onResult: function (v) {
+        // un codice nostro (QR, tag, seriale unico) apre subito la scheda; altrimenti si sceglie
         MAG.resolveScan(v).then(function (r) {
-          if (r.url) { window.location.assign(r.url); return; }
-          if (r.new) {
-            MAG.confirm("Riconosciuto il modello " + r.model + ".\nNon è ancora in magazzino con questo codice: vuoi aggiungerlo?",
-              { title: "Modello riconosciuto", okLabel: "Nuovo componente" })
-              .then(function (yes) { window.location.assign(yes ? r.new : r.search); });
-            return;
-          }
-          window.location.assign(r.search);
+          if (r.url) window.location.assign(r.url); else MAG.chooseMatch(v, { mode: "open" });
         });
       } });
       return;

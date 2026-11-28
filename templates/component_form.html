@@ -14,16 +14,19 @@
     <h2 class="preset-box__title" id="preset-title">Parti da un modello</h2>
     <button type="button" class="btn btn--red" data-scan-model>Scansiona l'etichetta del pezzo</button>
   </div>
-  {% if preset %}
+  {% if clone_of %}
+  <p class="preset-box__found" role="status"><strong>Uguale a:</strong> <a href="/components/{{ clone_of.id }}" class="link">{{ clone_of.name }}</a>
+    ({{ clone_of.asset_tag }}). Seriale, codici e acquisto restano da inserire. <a href="/components/new" class="link">Ricomincia</a></p>
+  {% elif preset %}
   <p class="preset-box__found" role="status"><strong>{{ 'Riconosciuto dalla sigla' if preset.guessed else 'Modello' }}:</strong>
     {{ preset.label }}. Controlla i dati con l'etichetta prima di salvare. <a href="/components/new" class="link">Ricomincia</a></p>
   {% elif part_not_found %}
   <p class="preset-box__miss" role="status">Nessun modello riconosciuto per <span class="mono">{{ part_not_found }}</span>: compila a mano o cerca qui sotto.</p>
   {% endif %}
-  <label class="field preset-search"><span class="field__label">Cerca tra {{ preset_count }} modelli (RAM DDR–DDR5, CPU, SSD, dischi, schede video, alimentatori)</span>
+  <label class="field preset-search"><span class="field__label">Cerca nei pezzi che hai e tra {{ preset_count }} modelli (RAM, CPU, GPU, schede madri, dischi, rete, cavi…)</span>
     <input type="search" class="input" id="preset-q" placeholder="es. kingston ddr4 16, KVR32N22, 870 evo" autocomplete="off"
            aria-controls="preset-results" enterkeyhint="search"></label>
-  <ul class="preset-results" id="preset-results" aria-label="Modelli trovati"></ul>
+  <div class="preset-results" id="preset-results" aria-live="polite"></div>
 </section>
 {% endif %}
 <form method="post" action="{{ '/components/' ~ c.id ~ '/edit' if editing else '/components/new' }}" class="form" id="component-form">
@@ -94,7 +97,7 @@
     <label class="field"><span class="field__label">Posizione a magazzino</span>
       <select name="location_id" class="input">
         <option value="">—</option>
-        {% for id, path in locations %}<option value="{{ id }}" {% if editing and c.location_id == id %}selected{% endif %}>{{ path }}</option>{% endfor %}
+        {% for id, path in locations %}<option value="{{ id }}" {% if has and c.location_id == id %}selected{% endif %}>{{ path }}</option>{% endfor %}
       </select>
       {% if editing and c.location %}<span class="field__help">Nota storica posizione: {{ c.location }}</span>{% endif %}
       <input type="hidden" name="location" value="{{ val('location') }}"></label>

@@ -60,4 +60,7 @@ def global_search(db: Session, q: str, limit: int = 6) -> list[SearchGroup]:
                             f"/services/{c.service_id}"))
     add("Operatori", db.query(Operator).filter(Operator.name.ilike(like)).order_by(Operator.name).limit(limit),
         lambda o: SearchHit(o.name, "operatore", f"/audit?operator={o.id}"))
+    from . import presets  # modelli del catalogo: aprono il nuovo componente già compilato
+    add("Modelli dal catalogo (nuovo componente)", presets.search(q, limit=limit),
+        lambda p: SearchHit(p.name, " · ".join(x for x in [p.part, p.category] if x), f"/components/new?preset={p.id}"))
     return groups
