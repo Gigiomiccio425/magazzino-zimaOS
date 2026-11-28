@@ -14,6 +14,11 @@
   in varie lunghezze, gestiti come scorta), altre CPU e GPU di più generazioni (anche Intel Arc), RAM in
   più frequenze e marche (TeamGroup, G.Skill Trident Z, Corsair LPX da 2400 a 3600, Kingston FURY 3000).
 - Ricerca nei modelli più precisa: le parole uguali contano di più.
+- Telefono, proporzioni rifatte: elenco componenti a schede compatte (nome e stato, sotto codice,
+  categoria, quantità e posizione); filtri a scomparsa con in vista solo ricerca, Filtri, Scan e Nuovo;
+  scheda del pezzo senza doppio titolo, pulsanti a griglia e caratteristiche su due colonne; contatori
+  della dashboard tre per riga; moduli più compatti con "Salva" sempre in vista; tolta l'ombra del menu
+  chiuso sul bordo sinistro.
 
 
 Magazzino e controllo

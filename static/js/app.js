@@ -235,6 +235,16 @@
     }
   }, true);
 
+  // ---- Filtri a scomparsa sul telefono ----
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-filters-toggle]");
+    if (!t) return;
+    var form = t.closest(".filters");
+    var open = !form.classList.contains("is-open");
+    form.classList.toggle("is-open", open);
+    t.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
   // ---- Auto-dismiss flash ----
   setTimeout(function () {
     document.querySelectorAll(".flashes .flash").forEach(function (f) {
