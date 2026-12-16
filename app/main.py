@@ -18,14 +18,14 @@ from .core.headers import SecurityHeadersMiddleware
 from .database import make_engine
 from .deps import flash, is_fetch
 from .migrations.runner import run_migrations
-from .routers import attachments, audit_log, audits, incidents, auth, backups, categories, components, components_bulk, dashboard, locations, machines, maintenance, printing, purchasing, qr, reports, operators, projects, pwa, search, services, settings, sign, tests_log, trash, webhooks
+from .routers import attachments, claude_admin, mcp, audit_log, audits, incidents, auth, backups, categories, components, components_bulk, dashboard, locations, machines, maintenance, printing, purchasing, qr, reports, operators, projects, pwa, search, services, settings, sign, tests_log, trash, webhooks
 from .services import codes
 from .services.signing import SignatureRequired
 from .worker import Worker
 
 log = logging.getLogger("magazzino")
 
-ROUTERS = [auth, dashboard, attachments, components_bulk, components, categories, qr, printing, purchasing, reports, locations, machines, audit_log, sign, operators, trash, settings, backups, webhooks, tests_log, audits, projects, services, incidents, maintenance, search, pwa]
+ROUTERS = [auth, claude_admin, dashboard, attachments, components_bulk, components, categories, qr, printing, purchasing, reports, locations, machines, audit_log, sign, operators, trash, settings, backups, webhooks, tests_log, audits, projects, services, incidents, maintenance, search, pwa]
 
 
 async def _csrf_error(request: Request, _exc: CSRFError):
@@ -97,4 +97,5 @@ def create_app(data_dir: str | Path | None = None, *, start_worker: bool = True)
 
     for module in ROUTERS:
         app.include_router(module.router, dependencies=[Depends(verify_csrf)])
+    app.include_router(mcp.router)  # connettore Claude: token Bearer / OAuth, niente CSRF di sessione
     return app

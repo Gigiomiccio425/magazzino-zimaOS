@@ -1,0 +1,42 @@
+{% extends "standalone.html" %}
+{% block title %}Collega Claude &middot; {{ APP_NAME }}{% endblock %}
+{% block content %}
+<h1 class="page-title standalone__title">Collegare Claude al magazzino?</h1>
+<p class="lead"><strong>{{ client.name or 'Un client MCP' }}</strong> chiede di usare il magazzino a nome di un operatore.
+  Ogni cosa che farà finirà nel registro firmata con il suo nome, con la dicitura "Claude".</p>
+
+<section class="panel">
+  <h2 class="panel__title">Cosa potrà fare</h2>
+  <ul class="oauth-perms">
+    <li>Leggere e cercare componenti, posizioni, macchine, servizi, incidenti e ordini.</li>
+    <li>Aggiungere e modificare pezzi: nuovi componenti (anche dal catalogo), spostamenti, quantità, stati, test, foto, stampa etichette.</li>
+    <li>Scrivere il changelog dei servizi, aprire e aggiornare incidenti, cambiare lo stato dei servizi, programmare manutenzioni.</li>
+    <li>Spostare elementi nel cestino (recuperabili dal Cestino).</li>
+  </ul>
+  <p class="muted small">Puoi togliere l'accesso quando vuoi dalla pagina <strong>Claude</strong> del magazzino.</p>
+</section>
+
+{% if error %}<div class="flash flash--error" role="alert">{{ error }}</div>{% endif %}
+
+{% if operators %}
+<form method="post" action="/oauth/authorize" class="form form--narrow oauth-form">
+  {{ csrf_field() }}
+  {% for k in ['client_id', 'redirect_uri', 'response_type', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'] %}
+  <input type="hidden" name="{{ k }}" value="{{ params.get(k, '') }}">
+  {% endfor %}
+  <label class="field"><span class="field__label">Operatore</span>
+    <select name="operator_id" class="input" required>
+      {% for op in operators %}<option value="{{ op.id }}" {% if params.get('operator_id') == op.id|string %}selected{% endif %}>{{ op.name }}</option>{% endfor %}
+    </select></label>
+  <label class="field"><span class="field__label">Password di firma</span>
+    <input type="password" name="password" class="input" autocomplete="current-password" required></label>
+  <div class="form__actions">
+    <button type="submit" name="decision" value="allow" class="btn btn--red btn--lg">Autorizza</button>
+    <button type="submit" name="decision" value="deny" class="btn btn--outline btn--lg" formnovalidate>Rifiuta</button>
+  </div>
+  <p class="muted small">Qui serve la password: l'impronta registrata vale solo sull'indirizzo di casa dell'app.</p>
+</form>
+{% else %}
+<div class="empty-box"><p>Nessun operatore con password. Imposta una password nel tuo Profilo del magazzino e riprova.</p></div>
+{% endif %}
+{% endblock %}

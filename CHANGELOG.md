@@ -1,6 +1,23 @@
 # Changelog
 
-## 2.6.0 — 2026-11
+## 2.7.0 — 2026-12
+
+- Connettore MCP per Claude: dalle chat di claude.ai (web e app), da Claude Desktop o Claude Code si può
+  cercare, aggiungere e modificare pezzi, spostarli, cambiare quantità e stati, registrare test, allegare
+  foto, mettere in coda le etichette, spostare nel cestino; e lato server scrivere il changelog dei servizi
+  (aggiornando la versione del modulo), aprire e aggiornare incidenti, cambiare lo stato dei servizi,
+  programmare manutenzioni, creare servizi, posizioni e macchine. 28 strumenti in tutto.
+- Accesso con OAuth 2.1 (registrazione automatica del client, PKCE): quando colleghi il connettore si apre
+  una pagina del magazzino dove scegli l'operatore e firmi con la password. Le modifiche di Claude finiscono
+  nel registro a nome di quell'operatore, segnate come "Claude". Token di accesso da 1 ora, rinnovo da
+  60 giorni ruotato a ogni uso, tutto salvato solo come impronta.
+- Foto dal telefono: Claude crea un link valido 30 minuti per caricare foto su un pezzo senza login.
+- Nuova pagina "Claude" (menu Sistema): istruzioni, indirizzo pubblico del tunnel, accessi attivi con
+  revoca, ultime azioni fatte da Claude, elenco degli strumenti.
+- Solo /mcp, /oauth/, /.well-known/ e /u/ sono lasciati fuori dal login di Umbrel, per poterli pubblicare
+  con Cloudflare Tunnel; il resto dell'app resta protetto.
+- Dati: la migrazione 7 aggiunge solo le tabelle degli accessi e dei link foto.
+
 
 - Scelta dopo ricerca o scansione: dopo un codice, un QR o un testo letto (OCR) che non è un pezzo
   già etichettato si apre una finestra con i pezzi che hai già in magazzino (apri la scheda o

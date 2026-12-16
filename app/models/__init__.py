@@ -13,3 +13,4 @@ from .security import AuditLog, Operator, OperatorCredential, Signature  # noqa:
 from .system import PrintItem, Setting  # noqa: F401
 from .verification import TestRun, TestTemplate  # noqa: F401
 from .purchasing import ORDER_STATUSES, PurchaseOrder, PurchaseOrderLine, Site, Supplier, SupplierPart  # noqa: F401
+from .oauth import OAuthClient, OAuthCode, OAuthToken, UploadLink  # noqa: F401

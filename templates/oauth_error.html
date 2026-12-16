@@ -1,0 +1,7 @@
+{% extends "standalone.html" %}
+{% block title %}Collegamento non riuscito &middot; {{ APP_NAME }}{% endblock %}
+{% block content %}
+<h1 class="page-title standalone__title">Collegamento non riuscito</h1>
+<div class="flash flash--error" role="alert">{{ message }}</div>
+<p class="lead">Torna su Claude e ricollega il connettore del magazzino.</p>
+{% endblock %}

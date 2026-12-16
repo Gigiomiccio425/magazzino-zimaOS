@@ -55,7 +55,7 @@ Dati: `/Apps/g-d-app-store-gd-magazzino/data` (database, allegati, backup).
 ```yaml
 services:
   magazzino:
-    image: ghcr.io/gigiomiccio425/magazzino-zimaos:2.6.0
+    image: ghcr.io/gigiomiccio425/magazzino-zimaos:2.7.0
     ports: ["8086:8000"]
     environment:
       - TZ=Europe/Rome
@@ -115,3 +115,12 @@ pubblica `ghcr.io/gigiomiccio425/magazzino-zimaos:X.Y.Z`.
 ## Font
 
 Archivo e DM Mono sono inclusi in `static/fonts/` (SIL Open Font License 1.1, testi in `OFL-*.txt`).
+
+## Claude (connettore MCP)
+
+Il magazzino espone un server MCP su `/mcp` (Streamable HTTP, JSON-RPC) con OAuth 2.1 + PKCE e registrazione
+dinamica dei client. Per usarlo da claude.ai serve un indirizzo HTTPS pubblico: con Cloudflare Tunnel
+pubblica solo i percorsi `/mcp`, `/oauth/`, `/.well-known/` e `/u/` verso l'app, poi scrivi l'indirizzo nella
+pagina **Claude** del magazzino e aggiungi `https://<tuo-indirizzo>/mcp` come connettore personalizzato in
+claude.ai. Su Umbrel il compose lascia questi percorsi fuori dal login (`PROXY_AUTH_WHITELIST`).
+

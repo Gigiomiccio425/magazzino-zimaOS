@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Claude &middot; {{ APP_NAME }}{% endblock %}
+{% block heading %}Claude{% endblock %}
+
+{% block content %}
+<p class="lead">Collega il magazzino a Claude come connettore: dalle chat di claude.ai, dall'app, da Claude Desktop o Claude Code
+  potrai chiedere di cercare, aggiungere e modificare pezzi, caricare foto e scrivere changelog e incidenti del server.
+  Tutto finisce nel registro firmato a nome dell'operatore che autorizza, con la dicitura "Claude".</p>
+
+<section class="panel">
+  <div class="panel__head"><h2 class="panel__title">Come collegarlo</h2></div>
+  <ol class="steps">
+    <li><strong>Pubblica solo il connettore su internet</strong> con l'app Cloudflare Tunnel di Umbrel: un nome
+      (es. <span class="mono">magazzino.tuodominio.it</span>) verso <span class="mono">http://umbrel.local:8000</span>, limitato ai percorsi
+      <span class="mono">/mcp</span>, <span class="mono">/oauth/</span>, <span class="mono">/.well-known/</span> e <span class="mono">/u/</span>.
+      Il resto dell'app resta dietro il login di Umbrel.</li>
+    <li><strong>Scrivi qui sotto l'indirizzo pubblico</strong> del tunnel.</li>
+    <li><strong>Su claude.ai</strong>: Impostazioni → Connettori → Aggiungi connettore personalizzato, incolla
+      <span class="mono copy-me">{{ endpoint }}</span>. Si apre la pagina del magazzino: scegli l'operatore, metti la password e autorizza.</li>
+    <li>In chat chiedi ad esempio: <em>"aggiungi al magazzino una Kingston KVR26N19S8/16 sullo scaffale A-01"</em>,
+      <em>"ho aggiornato Immich alla 3.5, scrivilo nel changelog"</em>, <em>"dammi un link per caricare le foto della RTX"</em>.</li>
+  </ol>
+  <form method="post" action="/claude/url" class="print-options" data-sign="critical">
+    {{ csrf_field() }}
+    <label class="print-options__field" style="flex:1 1 320px">Indirizzo pubblico (https)
+      <input type="url" name="mcp_public_url" value="{{ public_url }}" class="input input--sm" style="width:auto;flex:1"
+             placeholder="https://magazzino.tuodominio.it" inputmode="url"></label>
+    <button type="submit" class="btn btn--red btn--sm">Salva</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel__head"><h2 class="panel__title">Accessi attivi</h2></div>
+  {% if grants %}
+  <ul class="plain-list">
+    {% for g in grants %}
+    <li class="site-row">
+      <span><strong>{{ g.client }}</strong> · a nome di {{ g.operator.name if g.operator else '—' }}
+        <span class="muted small mono">· autorizzato {{ g.token.created_at|dt }}{% if g.token.last_used_at %} · ultimo uso {{ g.token.last_used_at|dt }}{% endif %}</span></span>
+      <form method="post" action="/claude/grants/{{ g.token.id }}/revoke" data-confirm="Togliere questo accesso a Claude?">
+        {{ csrf_field() }}<button type="submit" class="btn btn--danger btn--sm">Revoca</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="empty">Nessun accesso attivo.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel__head"><h2 class="panel__title">Ultime azioni di Claude</h2><a href="/audit" class="link-more">Registro completo</a></div>
+  {% if actions %}
+  <ol class="timeline">
+    {% for a in actions %}
+    <li class="timeline__item"><span class="tag">{{ a.action }}</span><span class="timeline__name">{{ a.entity_type }}{% if a.entity_id %} #{{ a.entity_id }}{% endif %}</span>
+      <span class="timeline__time">{{ a.ts|dt }}</span></li>
+    {% endfor %}
+  </ol>
+  {% else %}<p class="empty">Claude non ha ancora fatto modifiche.</p>{% endif %}
+</section>
+
+<details class="panel-details">
+  <summary>Strumenti disponibili ({{ tools|length }})</summary>
+  <ul class="plain-list">{% for t in tools %}<li><strong class="mono">{{ t.name }}</strong> · {{ t.description }}</li>{% endfor %}</ul>
+</details>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "standalone.html" %}
+{% block title %}Carica foto &middot; {{ APP_NAME }}{% endblock %}
+{% block content %}
+{% if not link %}
+<h1 class="page-title standalone__title">Link scaduto</h1>
+<p class="lead">Questo link per le foto non è più valido (dura 30 minuti). Chiedi a Claude di crearne uno nuovo.</p>
+{% else %}
+<h1 class="page-title standalone__title">Carica foto</h1>
+<p class="lead">Per: <strong>{{ target.name if target and target.name is defined else (target.title if target else '—') }}</strong>
+  {% if target and target.asset_tag is defined and target.asset_tag %}<span class="mono">({{ target.asset_tag }})</span>{% endif %}</p>
+{% if done %}<div class="flash" role="status">Caricate: {{ done|join(', ') }}. Puoi aggiungerne altre.</div>{% endif %}
+{% for e in errors or [] %}<div class="flash flash--error" role="alert">{{ e }}</div>{% endfor %}
+<form method="post" enctype="multipart/form-data" class="form form--narrow">
+  {{ csrf_field() }}
+  <label class="field"><span class="field__label">Foto o file (anche più di uno)</span>
+    <input type="file" name="files" accept="image/*,application/pdf" multiple class="input"></label>
+  <label class="btn btn--outline btn--block upload-camera">
+    <input type="file" name="files" accept="image/*" capture="environment" class="sr-only"> Scatta una foto</label>
+  <div class="form__actions"><button type="submit" class="btn btn--red btn--lg btn--block">Carica</button></div>
+  <p class="muted small">Le foto finiscono negli allegati, firmate a nome dell'operatore che ha collegato Claude.</p>
+</form>
+{% endif %}
+{% endblock %}

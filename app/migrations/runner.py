@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from . import m0001_baseline, m0002_schema_v2, m0003_backfill_seed, m0004_print_queue, m0005_codes_ram_types, m0006_purchasing_sites
+from . import m0001_baseline, m0002_schema_v2, m0003_backfill_seed, m0004_print_queue, m0005_codes_ram_types, m0006_purchasing_sites, m0007_mcp_oauth
 from .util import add_column  # noqa: F401  (riesportato)
 
 log = logging.getLogger("magazzino.migrations")
@@ -45,6 +45,7 @@ MIGRATIONS: list[Migration] = [
     Migration(4, "coda di stampa", m0004_print_queue.apply),
     Migration(5, "codici componenti e tipi RAM", m0005_codes_ram_types.apply),
     Migration(6, "fornitori, ordini, sedi, ammortamento", m0006_purchasing_sites.apply),
+    Migration(7, "accessi Claude (MCP) e link foto", m0007_mcp_oauth.apply),
 ]
 LATEST_VERSION = max(m.version for m in MIGRATIONS)
 

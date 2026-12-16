@@ -1429,3 +1429,14 @@ body.is-offline form[method="post"] button[type="submit"] { opacity: .5; }
   .form__actions .btn { flex: 1 1 auto; }
 }
 @media (max-width: 780px) { .fieldset--block .check { flex-wrap: wrap; } .fieldset--block .check .muted { flex-basis: 100%; padding-left: 32px; font-size: 13px; } }
+
+/* ---- Pagine fuori dall app (OAuth, link foto) e pagina Claude ---- */
+.standalone-body { background: var(--paper); }
+.standalone { max-width: 640px; margin: 0 auto; padding: 18px 16px 40px; }
+.standalone__brand { margin: 6px 0 18px; padding: 0; }
+.standalone__title { font-size: 34px; margin: 0 0 10px; }
+.oauth-perms { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.oauth-form { margin-top: 14px; }
+.upload-camera { margin: 4px 0 8px; cursor: pointer; }
+.steps { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
+.copy-me { user-select: all; background: var(--yellow-soft); padding: 1px 6px; border-radius: 4px; word-break: break-all; }

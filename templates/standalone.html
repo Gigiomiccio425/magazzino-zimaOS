@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ APP_NAME }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="icon" href="/static/favicon.svg">
+  <script src="{{ asset('js/theme.js') }}"></script>
+</head>
+<body class="standalone-body">
+  <div class="hazard" aria-hidden="true"></div>
+  <main class="standalone" id="main">
+    <div class="brand standalone__brand">
+      <div class="brand__mark" aria-hidden="true">GD</div>
+      <div><span class="brand__name">{{ APP_NAME }}</span><div class="brand__sub">hardware · comando</div></div>
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

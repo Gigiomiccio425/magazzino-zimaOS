@@ -1,2 +1,2 @@
 """Versione applicazione."""
-APP_VERSION = "2.6.0"
+APP_VERSION = "2.7.0"
