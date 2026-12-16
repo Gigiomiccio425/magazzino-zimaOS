@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.1 — 2026-12
+
+- Immagine base presa dal mirror pubblico AWS invece che da Docker Hub (la build si bloccava per limite di richieste). Nessun cambiamento funzionale rispetto alla 2.7.0.
+
 ## 2.7.0 — 2026-12
 
 - Connettore MCP per Claude: dalle chat di claude.ai (web e app), da Claude Desktop o Claude Code si può

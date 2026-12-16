@@ -1,7 +1,7 @@
 // Service worker: sempre prima la rete (aggiornamenti immediati), cache solo come riserva offline.
 // Senza rete si possono CONSULTARE le pagine già aperte (ultima versione vista); le modifiche no:
 // l'app blocca i form finché la rete non torna.
-const CACHE = "magazzino-v2.7.0";
+const CACHE = "magazzino-v2.7.1";
 const PAGES = "magazzino-pagine";
 const MAX_PAGES = 120;
 const PRECACHE = ["/offline", "/static/css/style.css", "/static/js/app.js", "/static/favicon.svg",
