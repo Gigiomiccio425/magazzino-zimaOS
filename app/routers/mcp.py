@@ -18,6 +18,7 @@ from ..models import Operator, UploadLink
 from ..services import audit, mcp_tools, oauth, signing
 from ..services.settings_store import get_setting
 from ..timeutil import utcnow
+from ..core.headers import CSP
 from ..version import APP_VERSION
 
 router = APIRouter()
@@ -98,13 +99,31 @@ def _authorize_ctx(db: Session, params, client, error: str | None = None) -> dic
             "tools": [t for t in mcp_tools.TOOLS.values()]}
 
 
+def _allow_redirect(resp: Response, redirect_uri: str) -> Response:
+    """La pagina di consenso deve poter mandare il browser al client (redirect dopo il form).
+
+    Chrome applica form-action anche al redirect che segue l'invio, quindi qui aggiungiamo l'origine del
+    redirect_uri (già verificato tra quelli registrati dal client).
+    """
+    u = urlparse(str(redirect_uri or ""))
+    if u.scheme in ("http", "https") and u.netloc:
+        csp = CSP.replace("form-action 'self'", f"form-action 'self' {u.scheme}://{u.netloc}")
+        resp.headers["content-security-policy"] = csp
+    return resp
+
+
+def _consent(request: Request, db: Session, params, client, error: str = "", status_code: int = 200) -> Response:
+    resp = render(request, "oauth_authorize.html", _authorize_ctx(db, params, client, error), status_code=status_code)
+    return _allow_redirect(resp, params.get("redirect_uri"))
+
+
 @router.get("/oauth/authorize")
 def authorize_page(request: Request, db: Session = Depends(get_db)):
     try:
         client = oauth.check_authorize(db, request.query_params)
     except oauth.OAuthError as exc:
         return render(request, "oauth_error.html", {"message": exc.description}, status_code=400)
-    return render(request, "oauth_authorize.html", _authorize_ctx(db, request.query_params, client))
+    return _consent(request, db, request.query_params, client)
 
 
 def _back_to_client(redirect_uri: str, **params) -> RedirectResponse:
@@ -130,13 +149,12 @@ async def authorize_submit(request: Request, db: Session = Depends(get_db)):
     op_id = str(form.get("operator_id") or "")
     op = db.get(Operator, int(op_id)) if op_id.isdigit() else None
     if op is None or not op.active:
-        return render(request, "oauth_authorize.html", _authorize_ctx(db, form, client, "Scegli un operatore."), status_code=422)
+        return _consent(request, db, form, client, "Scegli un operatore.", 422)
     if signing.is_locked(op):
-        return render(request, "oauth_authorize.html", _authorize_ctx(
-            db, form, client, "Troppi tentativi: riprova tra qualche minuto."), status_code=429)
+        return _consent(request, db, form, client, "Troppi tentativi: riprova tra qualche minuto.", 429)
     if not signing.verify_password(str(form.get("password") or ""), op.password_hash):
         signing.register_failure(db, op)
-        return render(request, "oauth_authorize.html", _authorize_ctx(db, form, client, "Password sbagliata."), status_code=403)
+        return _consent(request, db, form, client, "Password sbagliata.", 403)
     signing.register_success(db, op)
     sig = signing.create_signature(db, request, op, "password", purpose=f"Accesso Claude MCP: {client.name or client.client_id}")
     code = oauth.issue_code(db, client, op, sig.id, redirect_uri, str(form.get("code_challenge")))

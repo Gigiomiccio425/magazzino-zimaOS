@@ -192,3 +192,14 @@ def test_photo_tools_and_upload_link(client, db):
     assert "Caricate: foto.png" in up.text
     assert db.query(UploadLink).one().uploads == 1
     assert client.get("/u/inesistente").status_code == 410
+
+
+def test_consent_page_csp_allows_client_redirect(client, db):
+    reg = client.post("/oauth/register", json={"client_name": "Claude", "redirect_uris": [REDIRECT]}).json()
+    _, challenge = _pkce()
+    page = client.get("/oauth/authorize", params={
+        "client_id": reg["client_id"], "redirect_uri": REDIRECT, "response_type": "code",
+        "code_challenge": challenge, "code_challenge_method": "S256", "state": "s"})
+    csp = page.headers["content-security-policy"]
+    assert "form-action 'self' https://claude.ai" in csp and "script-src 'self'" in csp
+    assert "https://claude.ai" not in client.get("/components").headers["content-security-policy"]

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.1 — 2026-12
+
+- Collegamento del connettore: dopo "Autorizza" il browser bloccava il ritorno al client (regola
+  `form-action` della Content Security Policy, che Chrome applica anche al redirect). La pagina di consenso
+  ora permette solo l'indirizzo di ritorno registrato dal client.
+- La pagina di consenso usa i file in `/static/`: vanno pubblicati nel tunnel insieme agli altri percorsi
+  (su Umbrel sono già fuori dal login). Sono solo grafica e script, nessun dato.
+
 ## 2.8.0 — 2026-12
 
 - Foto principale per ogni componente: si sceglie o si scatta già nel modulo di creazione e di modifica, e
