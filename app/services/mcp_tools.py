@@ -18,7 +18,7 @@ from ..models import (CHANGE_TYPES, INCIDENT_STATUSES, MODULE_KINDS, SERVICE_STA
                       TEST_RESULTS, Attachment, Category, Change, Component, Incident, IncidentUpdate, Location,
                       Machine, Maintenance, Movement, PurchaseOrder, Service, ServiceModule, TestRun, UploadLink)
 from ..timeutil import utcnow
-from . import audit, codes, events, presets, printing
+from . import audit, codes, events, photos, presets, printing
 from .inventory import (COMPONENT_FIELDS, MACHINE_FIELDS, add_movement, adjust_quantity, available_quantity,
                         machine_name, make_tag, normalize_assignment, soft_delete)
 from .links import is_safe_url, save_links
@@ -29,6 +29,13 @@ from .signing import SignerInfo
 AGENT = "agent"  # actor_type nel registro: modifiche fatte da Claude tramite connettore
 MAX_LIST = 50
 MAX_PHOTO = 15 * 1024 * 1024
+
+
+class ImageResult:
+    """Risultato con un'immagine: l'endpoint lo manda come contenuto image + testo JSON."""
+
+    def __init__(self, data: dict, mime: str, b64: str):
+        self.data, self.mime, self.b64 = data, mime, b64
 
 
 class ToolError(Exception):
@@ -184,6 +191,8 @@ def comp_dict(db: Session, c: Component, full: bool = False) -> dict:
                   "purchase_date": c.purchase_date.isoformat() if c.purchase_date else None,
                   "purchase_price_eur": c.purchase_price / 100 if c.purchase_price is not None else None,
                   "warranty_until": c.warranty_until.isoformat() if c.warranty_until else None})
+        main = photos.cover(db, c)
+        d["main_photo"] = {"attachment_id": main.id, "filename": main.filename} if main else None
     return d
 
 
@@ -234,9 +243,27 @@ def t_get_component(ctx: Ctx, ref):
                       for m in ctx.db.query(Movement).filter_by(component_id=c.id).order_by(Movement.id.desc()).limit(10)]
     d["tests"] = [{"when": t.finished_at.isoformat() if t.finished_at else None, "result": t.result, "notes": t.notes}
                   for t in ctx.db.query(TestRun).filter_by(component_id=c.id).order_by(TestRun.id.desc()).limit(5)]
-    d["attachments"] = [{"id": a.id, "filename": a.filename, "mime": a.mime} for a in
+    main_id = (d.get("main_photo") or {}).get("attachment_id")
+    d["attachments"] = [{"id": a.id, "filename": a.filename, "mime": a.mime, "main_photo": a.id == main_id} for a in
                         ctx.db.query(Attachment).filter_by(entity_type="component", entity_id=c.id, deleted_at=None)]
     return d
+
+
+@tool("get_photo", "Guarda la foto",
+      "Mostra la foto principale di un componente (o un allegato immagine preciso con attachment_id), in miniatura.",
+      {"ref": REF, "attachment_id": {"type": "integer"}}, ["ref"], read_only=True)
+def t_get_photo(ctx: Ctx, ref, attachment_id=None):
+    c = find_component(ctx.db, ref)
+    att = ctx.db.get(Attachment, int(attachment_id)) if attachment_id else photos.cover(ctx.db, c)
+    if att is None or not photos.is_component_image(att, c):
+        raise ToolError("Nessuna foto per questo componente." if not attachment_id
+                        else "Allegato non trovato o non è una foto di questo componente.")
+    path = ctx.request.app.state.settings.uploads_dir / att.thumb_path
+    if not path.exists():
+        raise ToolError("File della foto mancante sul server.")
+    return ImageResult({"component": c.name, "tag": c.asset_tag, "attachment_id": att.id, "filename": att.filename,
+                        "main_photo": att.id == (photos.cover(ctx.db, c) or att).id},
+                       "image/webp", base64.b64encode(path.read_bytes()).decode())
 
 
 @tool("find_models", "Cerca modelli e pezzi simili",
@@ -374,8 +401,10 @@ def _apply(ctx: Ctx, c: Component, a: dict) -> None:
 @tool("create_component", "Aggiungi componente",
       "Crea un componente. Con preset_id (da find_models) parte già compilato dal modello del catalogo; i campi "
       "passati prevalgono. Assegna tag, seriale di magazzino e codice di riferimento in automatico.",
-      {"preset_id": S, **COMP_PROPS})
-def t_create_component(ctx: Ctx, preset_id=None, **a):
+      {"preset_id": S, **COMP_PROPS,
+       "photo_base64": {"type": "string", "description": "Facoltativa: foto del pezzo (base64), diventa la principale"},
+       "photo_filename": S})
+def t_create_component(ctx: Ctx, preset_id=None, photo_base64=None, photo_filename=None, **a):
     from ..models import Category
     from ..routers.components import _set_tags
     p = presets.get(preset_id) if preset_id else None
@@ -405,6 +434,8 @@ def t_create_component(ctx: Ctx, preset_id=None, **a):
     after = audit.snapshot(c, COMPONENT_FIELDS + ["asset_tag", "stock_serial", "ref_code"])
     after["tags"] = tags
     ctx.audit(entity_type="component", entity_id=c.id, action="create", after=after)
+    if photo_base64:
+        _save_b64(ctx, "component", c, photo_filename, photo_base64, main=True)
     return comp_dict(ctx.db, c, full=True)
 
 
@@ -526,13 +557,8 @@ class _Upload:
         self.file, self.filename = io.BytesIO(data), filename
 
 
-@tool("add_photo", "Allega foto o file",
-      "Allega una foto o un file (base64) a un elemento. Se l'immagine non è disponibile come file (es. foto "
-      "caricata in chat), usa create_upload_link e dai il link all'utente.",
-      {"entity_type": ENTITY, "ref": S, "filename": S, "data_base64": S}, ["entity_type", "ref", "filename", "data_base64"])
-def t_add_photo(ctx: Ctx, entity_type, ref, filename, data_base64):
+def _save_b64(ctx: Ctx, entity_type: str, obj, filename, data_base64, main: bool | None = None):
     from .uploads import UploadRejected, save_upload
-    obj = _entity(ctx, entity_type, ref)
     raw = str(data_base64 or "")
     if "," in raw[:100] and raw.startswith("data:"):
         raw = raw.split(",", 1)[1]
@@ -547,9 +573,49 @@ def t_add_photo(ctx: Ctx, entity_type, ref, filename, data_base64):
                           entity_type, obj.id, ctx.signer)
     except UploadRejected as exc:
         raise ToolError(str(exc)) from None
+    is_main = False
+    if entity_type == "component" and att.mime.startswith("image/"):
+        if main is None:
+            main = photos.cover(ctx.db, obj) is None
+        if main:
+            photos.set_cover(obj, att)
+            obj.updated_by = ctx.signer.operator_id
+            is_main = True
+    elif main:
+        raise ToolError("Come foto principale serve un'immagine (jpg, png, webp, gif).")
     ctx.audit(entity_type="attachment", entity_id=att.id, action="create",
-              after={"entity": entity_type, "entity_id": obj.id, "filename": att.filename})
-    return {"attachment_id": att.id, "filename": att.filename, "mime": att.mime}
+              after={"entity": entity_type, "entity_id": obj.id, "filename": att.filename, "main": is_main})
+    return {"attachment_id": att.id, "filename": att.filename, "mime": att.mime, "main_photo": is_main}
+
+
+@tool("add_photo", "Allega foto o file",
+      "Allega una foto o un file (base64) a un elemento. Per i componenti la foto diventa la principale se non ce "
+      "n'è ancora una, o se set_as_main è vero. Se l'immagine non è disponibile come file (es. foto caricata in "
+      "chat), usa create_upload_link e dai il link all'utente.",
+      {"entity_type": ENTITY, "ref": S, "filename": S, "data_base64": S,
+       "set_as_main": {"type": "boolean", "description": "Solo componenti: rendila la foto principale"}},
+      ["entity_type", "ref", "filename", "data_base64"])
+def t_add_photo(ctx: Ctx, entity_type, ref, filename, data_base64, set_as_main=None):
+    obj = _entity(ctx, entity_type, ref)
+    if set_as_main and entity_type != "component":
+        raise ToolError("La foto principale esiste solo per i componenti.")
+    return _save_b64(ctx, entity_type, obj, filename, data_base64, main=set_as_main)
+
+
+@tool("set_main_photo", "Scegli la foto principale",
+      "Rende foto principale di un componente una delle sue immagini già allegate (id da get_component).",
+      {"ref": REF, "attachment_id": {"type": "integer"}}, ["ref", "attachment_id"])
+def t_set_main_photo(ctx: Ctx, ref, attachment_id):
+    c = find_component(ctx.db, ref)
+    att = ctx.db.get(Attachment, int(attachment_id))
+    if not photos.is_component_image(att, c):
+        raise ToolError("Allegato non trovato o non è una foto di questo componente.")
+    before = c.photo_id
+    photos.set_cover(c, att)
+    c.updated_by = ctx.signer.operator_id
+    ctx.audit(entity_type="component", entity_id=c.id, action="update",
+              before={"photo_id": before}, after={"photo_id": att.id})
+    return {"component": c.name, "main_photo": {"attachment_id": att.id, "filename": att.filename}}
 
 
 @tool("create_upload_link", "Link per caricare foto",

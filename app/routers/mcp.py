@@ -24,8 +24,9 @@ router = APIRouter()
 PROTOCOLS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
 INSTRUCTIONS = (
     "Magazzino hardware e centro di comando del server di Gigio e Dany. Per aggiungere un pezzo usa prima "
-    "find_models (catalogo e pezzi già presenti), poi create_component con preset_id. Per le foto usa add_photo "
-    "se hai il file, altrimenti create_upload_link e dai il link all'utente. Dopo interventi sul server registra "
+    "find_models (catalogo e pezzi già presenti), poi create_component con preset_id. Ogni componente ha una foto "
+    "principale: passala a create_component (photo_base64) o usa add_photo se hai il file, altrimenti "
+    "create_upload_link e dai il link all'utente; get_photo la mostra, set_main_photo la cambia. Dopo interventi sul server registra "
     "sempre cosa hai fatto con add_changelog (e open_incident/update_incident se c'è un disservizio). "
     "Ogni modifica è firmata a nome dell'operatore che ha autorizzato il connettore."
 )
@@ -222,6 +223,11 @@ def _handle(request: Request, db: Session, signer, msg: dict) -> dict | None:
             ctx = mcp_tools.Ctx(db=db, signer=signer, request=request)
             result = tool.handler(ctx, **args)
             db.commit()
+            if isinstance(result, mcp_tools.ImageResult):
+                text = json.dumps(result.data, ensure_ascii=False, default=str, indent=1)
+                return {"jsonrpc": "2.0", "id": mid, "result": {"content": [
+                    {"type": "image", "data": result.b64, "mimeType": result.mime},
+                    {"type": "text", "text": text}], "isError": False}}
             text, is_error = json.dumps(result, ensure_ascii=False, default=str, indent=1), False
         except mcp_tools.ToolError as exc:
             db.rollback()

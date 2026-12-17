@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.8.0 — 2026-12
+
+- Foto principale per ogni componente: si sceglie o si scatta già nel modulo di creazione e di modifica, e
+  dalla scheda con i pulsanti "Carica"/"Cambia" e "Scatta" sotto la foto. Compare in grande nella scheda e
+  in miniatura nell'elenco. Tra le foto allegate si può scegliere quale usare ("Usa come principale"); se
+  quella scelta va nel cestino si usa l'ultima foto rimasta. Solo immagini (jpg, png, webp, gif).
+- Claude (MCP): `create_component` accetta direttamente la foto, `add_photo` la rende principale se il pezzo
+  non ne ha ancora una (o con `set_as_main`), nuovi strumenti `set_main_photo` e `get_photo` (Claude vede la
+  foto in miniatura). 30 strumenti in tutto.
+- Migrazione 8: solo una colonna nuova (`components.photo_id`), nessun dato toccato.
+
 ## 2.7.1 — 2026-12
 
 - Immagine base presa dal mirror pubblico AWS invece che da Docker Hub (la build si bloccava per limite di richieste). Nessun cambiamento funzionale rispetto alla 2.7.0.

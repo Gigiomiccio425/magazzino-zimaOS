@@ -29,7 +29,7 @@
   <div class="preset-results" id="preset-results" aria-live="polite"></div>
 </section>
 {% endif %}
-<form method="post" action="{{ '/components/' ~ c.id ~ '/edit' if editing else '/components/new' }}" class="form" id="component-form">
+<form method="post" action="{{ '/components/' ~ c.id ~ '/edit' if editing else '/components/new' }}" class="form" id="component-form" enctype="multipart/form-data">
   {{ csrf_field() }}
 
   <fieldset class="fieldset fieldset--block">
@@ -169,6 +169,15 @@
         <input type="text" name="invoice_ref" class="input" value="{{ val('invoice_ref') }}"></label>
     </div>
   </details>
+
+  <div class="field photo-field">
+    <span class="field__label">{{ 'Nuova foto principale (facoltativa)' if editing else 'Foto (facoltativa)' }}</span>
+    <div class="photo-field__row">
+      <input type="file" name="photo" accept="image/*" class="input" aria-label="Scegli foto">
+      <label class="btn btn--outline att-camera">&#128247; Scatta foto
+        <input type="file" name="photo" accept="image/*" capture="environment" class="sr-only"></label>
+    </div>
+  </div>
 
   <label class="field"><span class="field__label">Note</span>
     <textarea name="notes" rows="3" class="input">{{ val('notes') }}</textarea></label>

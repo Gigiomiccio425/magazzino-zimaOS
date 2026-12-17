@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import flash, is_fetch, redirect, render
 from ..models import STATUS_STOCK, STATUSES, TEST_RESULTS, TRACKING, Attachment, Category, CategoryField, Component, Machine, Movement, Tag, TestRun
-from ..services import audit, codes, events, presets
+from ..services import audit, codes, events, photos, presets, uploads
 from ..services.component_form import FormError, apply_component_data, parse_component_form
 from ..services.component_query import build_component_query
 from ..services.inventory import (
@@ -85,6 +85,30 @@ def _set_tags(db: Session, comp: Component, names: list[str]) -> None:
     comp.tags = tags
 
 
+def _save_photo(request: Request, db: Session, comp: Component, upload, signer: SignerInfo) -> str | None:
+    """Salva una foto come allegato del componente e la rende principale. Ritorna un errore o None."""
+    if upload is None or not getattr(upload, "filename", ""):
+        return None
+    try:
+        att = uploads.save_upload(request.app.state.settings, db, upload, "component", comp.id, signer)
+    except uploads.UploadRejected as exc:
+        return exc.message
+    if not att.mime.startswith("image/"):
+        uploads.remove_files(request.app.state.settings, att)
+        db.delete(att)
+        return "La foto principale deve essere un'immagine (jpg, png, webp, gif)."
+    photos.set_cover(comp, att)
+    audit.record(db, entity_type="attachment", entity_id=att.id, action="create",
+                 after={"for": f"component#{comp.id}", "filename": att.filename, "size": att.size, "main": True},
+                 signer=signer)
+    return None
+
+
+async def _form_photo(request: Request):
+    form = await request.form()
+    return next((f for f in form.getlist("photo") if getattr(f, "filename", None)), None)
+
+
 async def _read_form(request: Request, db: Session, comp: Component | None = None):
     form = await request.form()
     data = parse_component_form(form, _fields_for(db, (form.get("category") or "").strip()),
@@ -107,6 +131,7 @@ def list_components(request: Request, db: Session = Depends(get_db)):
     items = query.order_by(Component.updated_at.desc()).all()
     return render(request, "components_list.html", {
         "items": items,
+        "covers": photos.cover_ids(db, items),
         "categories": [c.name for c in db.query(Category).order_by(Category.name)],
         "machines": alive(db.query(Machine), Machine).order_by(Machine.name).all(),
         "locations": location_options(db),
@@ -194,8 +219,11 @@ async def create_component(request: Request, db: Session = Depends(get_db),
     after = audit.snapshot(comp, COMPONENT_FIELDS + ["asset_tag", "stock_serial", "ref_code"])
     after["tags"] = tags
     audit.record(db, entity_type="component", entity_id=comp.id, action="create", after=after, signer=signer)
+    photo_error = _save_photo(request, db, comp, await _form_photo(request), signer)
     db.commit()
     flash(request, f"Componente \"{comp.name}\" aggiunto ({comp.asset_tag}).")
+    if photo_error:
+        flash(request, f"Foto non salvata: {photo_error}", "error")
     return redirect(request, f"/components/{comp.id}")
 
 
@@ -208,6 +236,7 @@ def component_detail(comp_id: int, request: Request, db: Session = Depends(get_d
     labels = {f.key: f for f in _fields_for(db, comp.category)}
     return render(request, "component_detail.html", {
         "component": comp, "field_by_key": labels, "available": available_quantity(db, comp),
+        "cover": photos.cover(db, comp),
         "location_path": dict(location_options(db)).get(comp.location_id, ""),
         "notify_stock": events.default_notify(db, "stock.low"),
         "attachments": db.query(Attachment).filter_by(entity_type="component", entity_id=comp.id, deleted_at=None)
@@ -274,9 +303,50 @@ async def update_component(comp_id: int, request: Request, db: Session = Depends
     b, a = audit.changed(before, after)
     if a or b:
         audit.record(db, entity_type="component", entity_id=comp.id, action="update", before=b, after=a, signer=signer)
+    photo_error = _save_photo(request, db, comp, await _form_photo(request), signer)
     db.commit()
     flash(request, "Componente aggiornato.")
+    if photo_error:
+        flash(request, f"Foto non salvata: {photo_error}", "error")
     return redirect(request, f"/components/{comp.id}")
+
+
+@router.post("/components/{comp_id}/photo")
+async def component_photo_upload(comp_id: int, request: Request, db: Session = Depends(get_db),
+                                 signer: SignerInfo = Depends(require_signer())):
+    comp = _get_alive(db, comp_id)
+    if not comp:
+        return _refuse(request, 404, "Componente non trovato.", "/components")
+    photo = await _form_photo(request)
+    if photo is None:
+        return _refuse(request, 422, "Scegli o scatta una foto.", f"/components/{comp_id}")
+    error = _save_photo(request, db, comp, photo, signer)
+    if error:
+        db.rollback()
+        return _refuse(request, 415, error, f"/components/{comp_id}")
+    comp.updated_by = signer.operator_id
+    db.commit()
+    flash(request, "Foto principale aggiornata.")
+    return redirect(request, f"/components/{comp_id}")
+
+
+@router.post("/components/{comp_id}/photo/{att_id}")
+def component_photo_choose(comp_id: int, att_id: int, request: Request, db: Session = Depends(get_db),
+                           signer: SignerInfo = Depends(require_signer())):
+    comp = _get_alive(db, comp_id)
+    if not comp:
+        return _refuse(request, 404, "Componente non trovato.", "/components")
+    att = db.get(Attachment, att_id)
+    if not photos.is_component_image(att, comp):
+        return _refuse(request, 422, "Questo allegato non è una foto del componente.", f"/components/{comp_id}")
+    before = comp.photo_id
+    photos.set_cover(comp, att)
+    comp.updated_by = signer.operator_id
+    audit.record(db, entity_type="component", entity_id=comp.id, action="update",
+                 before={"photo_id": before}, after={"photo_id": att.id}, signer=signer)
+    db.commit()
+    flash(request, "Foto principale scelta.")
+    return redirect(request, f"/components/{comp_id}")
 
 
 @router.post("/components/{comp_id}/qty")

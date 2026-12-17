@@ -18,7 +18,7 @@ un solo container Docker. Pensato per **Umbrel** e **ZimaOS**.
 - **Zona stampa**: coda di etichette per più pezzi insieme, su A4: etichetta 70×37 mm, solo QR o
   **bandiera per cavi** (si avvolge attorno al cavo e si chiude su sé stessa), con anteprima del foglio.
 - **Campi per categoria** (VRAM, capacità, lunghezza cavo…) con filtri numerici e a scelta.
-- Foto e allegati (i metadati GPS vengono rimossi), acquisto e garanzia, tag, stati estesi
+- Foto principale per ogni componente (in scheda e nell'elenco, da galleria o fotocamera), foto e allegati (i metadati GPS vengono rimossi), acquisto e garanzia, tag, stati estesi
   (da testare, testato OK, in RMA, venduto…).
 - Scanner con fotocamera (anche iPhone), **scansione a raffica**, modifica di massa, import/export CSV.
 - **Progetti/build**: prenoti i pezzi, alla fine vengono montati e le scorte scalate.
@@ -55,7 +55,7 @@ Dati: `/Apps/g-d-app-store-gd-magazzino/data` (database, allegati, backup).
 ```yaml
 services:
   magazzino:
-    image: ghcr.io/gigiomiccio425/magazzino-zimaos:2.7.1
+    image: ghcr.io/gigiomiccio425/magazzino-zimaos:2.8.0
     ports: ["8086:8000"]
     environment:
       - TZ=Europe/Rome
@@ -123,4 +123,8 @@ dinamica dei client. Per usarlo da claude.ai serve un indirizzo HTTPS pubblico: 
 pubblica solo i percorsi `/mcp`, `/oauth/`, `/.well-known/` e `/u/` verso l'app, poi scrivi l'indirizzo nella
 pagina **Claude** del magazzino e aggiungi `https://<tuo-indirizzo>/mcp` come connettore personalizzato in
 claude.ai. Su Umbrel il compose lascia questi percorsi fuori dal login (`PROXY_AUTH_WHITELIST`).
+
+Foto da Claude: `create_component` accetta la foto (`photo_base64`), `add_photo` la allega (diventa principale
+se il pezzo non ne ha una, o con `set_as_main`), `set_main_photo` sceglie tra quelle già caricate e `get_photo`
+la mostra a Claude. Se la foto è solo in chat, `create_upload_link` dà un link per caricarla dal telefono.
 

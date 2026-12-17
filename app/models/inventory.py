@@ -94,6 +94,7 @@ class Component(Base):
     stock_serial = Column(String(40), unique=True)
     ref_code = Column(String(20), unique=True)
     warranty_notified_at = Column(DateTime)  # 2.4: avviso garanzia in scadenza già inviato
+    photo_id = Column(Integer)  # 2.8: allegato immagine scelto come foto principale
 
     machine = relationship("Machine", back_populates="components")
     place = relationship("Location")

@@ -311,4 +311,12 @@
       });
     });
   }
+
+  // ---- Foto: i form con data-autosubmit partono appena si sceglie o si scatta la foto ----
+  document.addEventListener("change", function (e) {
+    var input = e.target;
+    if (!input.matches || !input.matches('form[data-autosubmit] input[type="file"]') || !input.files.length) return;
+    var form = input.form;
+    if (form.requestSubmit) form.requestSubmit(); else form.submit();
+  });
 })();

@@ -4,8 +4,24 @@
 {% block heading %}Componente{% endblock %}
 
 {% block content %}
-<div class="detail-head">
-  <div>
+<div class="detail-head detail-head--photo">
+  <div class="comp-photo">
+    {% if cover %}
+    <a href="/attachments/{{ cover.id }}" target="_blank" rel="noopener" class="comp-photo__link">
+      <img src="/attachments/{{ cover.id }}/thumb" alt="Foto di {{ c.name }}" class="comp-photo__img"></a>
+    {% else %}
+    <span class="comp-photo__empty" aria-hidden="true">&#128247;</span>
+    {% endif %}
+    <form method="post" action="/components/{{ c.id }}/photo" enctype="multipart/form-data" class="comp-photo__form" data-autosubmit>
+      {{ csrf_field() }}
+      <label class="btn btn--outline btn--sm comp-photo__btn">{{ 'Cambia' if cover else 'Carica' }}
+        <input type="file" name="photo" accept="image/*" class="sr-only"></label>
+      <label class="btn btn--outline btn--sm comp-photo__btn comp-photo__cam">Scatta
+        <input type="file" name="photo" accept="image/*" capture="environment" class="sr-only"></label>
+      <noscript><button type="submit" class="btn btn--black btn--sm">Carica</button></noscript>
+    </form>
+  </div>
+  <div class="detail-head__main">
     <h2 class="detail-title">{{ c.name }}</h2>
     <div class="detail-meta">
       {% if c.category %}<span class="chip">{{ c.category }}</span>{% endif %}
@@ -125,7 +141,7 @@
   </ul>
   {% else %}<p class="empty">Nessun test registrato.</p>{% endif %}
 </section>
-{% with att_list=attachments, att_type='component', att_id=c.id %}{% include "partials/attachments.html" %}{% endwith %}
+{% with att_list=attachments, att_type='component', att_id=c.id, att_cover=cover %}{% include "partials/attachments.html" %}{% endwith %}
 <div class="grid-2">
   <section class="panel">
     <div class="panel__head"><h2 class="panel__title">Prenotazioni</h2><a href="/projects" class="link-more">Progetti</a></div>

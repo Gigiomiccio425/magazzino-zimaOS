@@ -1440,3 +1440,27 @@ body.is-offline form[method="post"] button[type="submit"] { opacity: .5; }
 .upload-camera { margin: 4px 0 8px; cursor: pointer; }
 .steps { margin: 0 0 12px; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; }
 .copy-me { user-select: all; background: var(--yellow-soft); padding: 1px 6px; border-radius: 4px; word-break: break-all; }
+
+/* 2.8: foto principale del componente */
+.detail-head--photo { justify-content: flex-start; }
+.detail-head--photo .detail-head__main { flex: 1 1 260px; min-width: 0; }
+.detail-head--photo .detail-actions { margin-left: auto; }
+.comp-photo { display: flex; flex-direction: column; gap: 6px; width: 132px; flex: 0 0 auto; }
+.comp-photo__link, .comp-photo__empty { display: block; width: 132px; height: 132px; border: 2px solid var(--black); background: var(--white); }
+.comp-photo__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.comp-photo__empty { display: flex; align-items: center; justify-content: center; font-size: 40px; opacity: .35; }
+.comp-photo__form { display: flex; gap: 6px; }
+.comp-photo__btn { cursor: pointer; white-space: nowrap; flex: 1 1 auto; justify-content: center; padding-left: 6px; padding-right: 6px; }
+.att__main { font-size: 12px; font-weight: 700; padding: 4px 8px; background: var(--yellow, #ffcf1a); }
+.c-thumb { width: 40px; height: 40px; object-fit: cover; border: 2px solid var(--black); vertical-align: middle; margin-right: 10px; float: left; }
+.photo-field__row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.photo-field__row .input { flex: 1 1 220px; }
+@media (max-width: 720px) {
+  .detail-head--photo { flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .detail-head--photo .detail-head__main { flex: 1 1 0; }
+  .comp-photo, .comp-photo__link, .comp-photo__empty { width: 96px; }
+  .comp-photo__link, .comp-photo__empty { height: 96px; }
+  .comp-photo__form { flex-direction: column; }
+  .detail-head--photo .detail-actions { flex: 1 1 100%; margin-left: 0; }
+  .comp-table .c-thumb { width: 34px; height: 34px; margin-right: 8px; }
+}
